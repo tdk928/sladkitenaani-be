@@ -1,0 +1,115 @@
+package bg.sladkitenaani.catalog;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+
+import java.math.BigDecimal;
+import java.util.UUID;
+
+@Entity
+@Table(name = "product")
+public class Product {
+
+	@Id
+	@GeneratedValue(strategy = GenerationType.UUID)
+	private UUID id;
+
+	@Column(nullable = false, length = 120)
+	private String name;
+
+	@Column(nullable = false, length = 500)
+	private String description;
+
+	@Column(nullable = false, precision = 10, scale = 2)
+	private BigDecimal price;
+
+	@Column(name = "image_url", nullable = false, length = 500)
+	private String imageUrl;
+
+	@Column(name = "unit_label", nullable = false, length = 80)
+	private String unitLabel;
+
+	@Enumerated(EnumType.STRING)
+	@Column(nullable = false, length = 30)
+	private Occasion occasion;
+
+	@Column(nullable = false)
+	private boolean active;
+
+	@Column(name = "sort_order", nullable = false)
+	private int sortOrder;
+
+	public UUID getId() {
+		return id;
+	}
+
+	public String getName() {
+		return name;
+	}
+
+	public void setName(String name) {
+		this.name = name;
+	}
+
+	public String getDescription() {
+		return description;
+	}
+
+	public void setDescription(String description) {
+		this.description = description;
+	}
+
+	public BigDecimal getPrice() {
+		return price;
+	}
+
+	public void setPrice(BigDecimal price) {
+		this.price = price;
+	}
+
+	public String getImageUrl() {
+		return imageUrl;
+	}
+
+	public void setImageUrl(String imageUrl) {
+		this.imageUrl = imageUrl;
+	}
+
+	public String getUnitLabel() {
+		return unitLabel;
+	}
+
+	public void setUnitLabel(String unitLabel) {
+		this.unitLabel = unitLabel;
+	}
+
+	public Occasion getOccasion() {
+		return occasion;
+	}
+
+	public void setOccasion(Occasion occasion) {
+		this.occasion = occasion;
+	}
+
+	public boolean isActive() {
+		return active;
+	}
+
+	public void setActive(boolean active) {
+		this.active = active;
+	}
+
+	public int getSortOrder() {
+		return sortOrder;
+	}
+
+	public void setSortOrder(int sortOrder) {
+		this.sortOrder = sortOrder;
+	}
+}
