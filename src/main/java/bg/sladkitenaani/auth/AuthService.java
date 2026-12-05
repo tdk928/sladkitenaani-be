@@ -38,12 +38,11 @@ public class AuthService {
 		}
 		UserAccount user = new UserAccount();
 		user.setFirstName(request.firstName().trim());
-		user.setMiddleName(blankToNull(request.middleName()));
 		user.setLastName(request.lastName().trim());
 		user.setEmail(email);
 		user.setPasswordHash(passwordEncoder.encode(request.password()));
 		user.setPhone(phone);
-		user.setCity(request.city().trim());
+		user.setCity(blankToNull(request.city()));
 		user.setAddress(blankToNull(request.address()));
 		user.setRole(Role.CUSTOMER);
 		users.save(user);
@@ -74,7 +73,6 @@ public class AuthService {
 					throw new ApiException(HttpStatus.CONFLICT, "Този телефон вече е регистриран.");
 				});
 		user.setFirstName(request.firstName().trim());
-		user.setMiddleName(blankToNull(request.middleName()));
 		user.setLastName(request.lastName().trim());
 		user.setPhone(phone);
 		user.setCity(request.city().trim());

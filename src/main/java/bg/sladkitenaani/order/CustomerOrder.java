@@ -44,9 +44,6 @@ public class CustomerOrder {
 	@Column(name = "first_name", nullable = false, length = 80)
 	private String firstName;
 
-	@Column(name = "middle_name", length = 80)
-	private String middleName;
-
 	@Column(name = "last_name", nullable = false, length = 80)
 	private String lastName;
 
@@ -59,7 +56,7 @@ public class CustomerOrder {
 	@Column(nullable = false, length = 120)
 	private String city;
 
-	@Column(nullable = false, length = 240)
+	@Column(nullable = false, length = 1000)
 	private String address;
 
 	@Enumerated(EnumType.STRING)
@@ -134,14 +131,6 @@ public class CustomerOrder {
 
 	public void setFirstName(String firstName) {
 		this.firstName = firstName;
-	}
-
-	public String getMiddleName() {
-		return middleName;
-	}
-
-	public void setMiddleName(String middleName) {
-		this.middleName = middleName;
 	}
 
 	public String getLastName() {

@@ -24,9 +24,6 @@ public class UserAccount {
 	@Column(name = "first_name", nullable = false, length = 80)
 	private String firstName;
 
-	@Column(name = "middle_name", length = 80)
-	private String middleName;
-
 	@Column(name = "last_name", nullable = false, length = 80)
 	private String lastName;
 
@@ -39,10 +36,10 @@ public class UserAccount {
 	@Column(nullable = false, length = 20)
 	private String phone;
 
-	@Column(nullable = false, length = 120)
+	@Column(length = 120)
 	private String city;
 
-	@Column(length = 240)
+	@Column(length = 1000)
 	private String address;
 
 	@Enumerated(EnumType.STRING)
@@ -69,14 +66,6 @@ public class UserAccount {
 
 	public void setFirstName(String firstName) {
 		this.firstName = firstName;
-	}
-
-	public String getMiddleName() {
-		return middleName;
-	}
-
-	public void setMiddleName(String middleName) {
-		this.middleName = middleName;
 	}
 
 	public String getLastName() {

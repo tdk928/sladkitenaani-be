@@ -12,18 +12,17 @@ public final class AuthDtos {
 
 	public record RegisterRequest(
 			@NotBlank @Size(max = 80) String firstName,
-			@Size(max = 80) String middleName,
 			@NotBlank @Size(max = 80) String lastName,
 			@NotBlank @Email @Size(max = 255) String email,
-			@NotBlank @Size(min = 8, max = 72) String password,
+			@NotBlank @Size(max = 72) String password,
 			@NotBlank @Size(max = 40) String phone,
-			@NotBlank @Size(max = 120) String city,
-			@Size(max = 240) String address
+			@Size(max = 120) String city,
+			@Size(max = 1000) String address
 	) {
 	}
 
 	public record LoginRequest(
-			@NotBlank @Email String email,
+			@NotBlank @Size(max = 255) String email,
 			@NotBlank String password
 	) {
 	}
@@ -34,7 +33,6 @@ public final class AuthDtos {
 	public record ProfileResponse(
 			String id,
 			String firstName,
-			String middleName,
 			String lastName,
 			String email,
 			String phone,
@@ -46,7 +44,6 @@ public final class AuthDtos {
 			return new ProfileResponse(
 					user.getId().toString(),
 					user.getFirstName(),
-					user.getMiddleName(),
 					user.getLastName(),
 					user.getEmail(),
 					user.getPhone(),
@@ -58,11 +55,10 @@ public final class AuthDtos {
 
 	public record ProfileUpdateRequest(
 			@NotBlank @Size(max = 80) String firstName,
-			@Size(max = 80) String middleName,
 			@NotBlank @Size(max = 80) String lastName,
 			@NotBlank @Size(max = 40) String phone,
 			@NotBlank @Size(max = 120) String city,
-			@Size(max = 240) String address
+			@Size(max = 1000) String address
 	) {
 	}
 }

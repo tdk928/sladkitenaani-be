@@ -76,7 +76,7 @@ class ShopIntegrationTest {
 		MvcResult adminLogin = mockMvc.perform(post("/api/auth/login")
 						.contentType(MediaType.APPLICATION_JSON)
 						.content("""
-								{"email":"admin@sladkitenaani.local","password":"Admin123!"}
+								{"email":"a","password":"a"}
 								"""))
 				.andExpect(status().isOk())
 				.andReturn();

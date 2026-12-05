@@ -17,7 +17,7 @@ mvn spring-boot:run
 
 - API: http://localhost:8080
 - Swagger: http://localhost:8080/swagger-ui.html
-- Админ: `admin@sladkitenaani.local` / `Admin123!`
+- Админ, докато се тества: `a` / `a`
 
 Смени `ADMIN_PASSWORD` и `JWT_SECRET` преди реален deploy.
 

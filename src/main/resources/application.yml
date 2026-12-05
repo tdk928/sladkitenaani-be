@@ -25,8 +25,8 @@ app:
     secret: ${JWT_SECRET:dev-only-change-me-sladkitenaani-jwt-secret-32b}
     ttl-hours: ${JWT_TTL_HOURS:12}
   admin:
-    email: ${ADMIN_EMAIL:admin@sladkitenaani.local}
-    password: ${ADMIN_PASSWORD:Admin123!}
+    email: ${ADMIN_EMAIL:a}
+    password: ${ADMIN_PASSWORD:a}
   mail:
     enabled: ${MAIL_ENABLED:false}
     from: ${MAIL_FROM:noreply@sladkitenaani.local}

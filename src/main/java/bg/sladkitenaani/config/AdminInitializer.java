@@ -27,17 +27,16 @@ public class AdminInitializer {
 	@EventListener(ApplicationReadyEvent.class)
 	public void ensureAdmin() {
 		String email = properties.admin().email().trim().toLowerCase();
-		if (users.existsByEmailIgnoreCase(email)) {
-			return;
+		UserAccount admin = users.findFirstByRole(Role.ADMIN).orElseGet(UserAccount::new);
+		if (admin.getId() == null) {
+			admin.setFirstName("Ани");
+			admin.setLastName("Админ");
+			admin.setPhone(PhoneNormalizer.canonicalize(ADMIN_PHONE));
+			admin.setCity("Пловдив");
+			admin.setRole(Role.ADMIN);
 		}
-		UserAccount admin = new UserAccount();
-		admin.setFirstName("Ани");
-		admin.setLastName("Админ");
 		admin.setEmail(email);
 		admin.setPasswordHash(passwordEncoder.encode(properties.admin().password()));
-		admin.setPhone(PhoneNormalizer.canonicalize(ADMIN_PHONE));
-		admin.setCity("Пловдив");
-		admin.setRole(Role.ADMIN);
 		users.save(admin);
 	}
 }

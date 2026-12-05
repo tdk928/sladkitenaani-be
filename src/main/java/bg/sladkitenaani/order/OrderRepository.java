@@ -16,12 +16,12 @@ public interface OrderRepository extends JpaRepository<CustomerOrder, UUID> {
 	@Query("""
 			select distinct o from CustomerOrder o
 			where o.user.id = :userId or o.phone = :phone
-			order by o.createdAt desc
+			order by o.createdAt desc, o.orderNumber desc
 			""")
 	List<CustomerOrder> findHistory(@Param("userId") UUID userId, @Param("phone") String phone);
 
 	@EntityGraph(attributePaths = "items")
-	@Query("select o from CustomerOrder o order by o.createdAt desc")
+	@Query("select o from CustomerOrder o order by o.createdAt desc, o.orderNumber desc")
 	List<CustomerOrder> findAllForAdmin();
 
 	@Query("""

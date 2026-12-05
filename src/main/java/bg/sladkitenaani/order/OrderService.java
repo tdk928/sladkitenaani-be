@@ -42,7 +42,6 @@ public class OrderService {
 		CustomerOrder order = new CustomerOrder();
 		order.setOrderNumber("SA-" + orders.nextOrderNumber());
 		order.setFirstName(request.firstName().trim());
-		order.setMiddleName(blankToNull(request.middleName()));
 		order.setLastName(request.lastName().trim());
 		order.setPhone(phone);
 		order.setEmail(blankToNull(request.email()));
@@ -69,7 +68,6 @@ public class OrderService {
 							throw new ApiException(HttpStatus.CONFLICT, "Този телефон вече е регистриран.");
 						});
 				user.setFirstName(order.getFirstName());
-				user.setMiddleName(order.getMiddleName());
 				user.setLastName(order.getLastName());
 				user.setPhone(phone);
 				user.setCity(order.getCity());
