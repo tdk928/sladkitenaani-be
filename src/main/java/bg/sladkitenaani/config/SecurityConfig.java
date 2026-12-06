@@ -31,7 +31,7 @@ public class SecurityConfig {
 				.sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
 				.authorizeHttpRequests(auth -> auth
 						.requestMatchers(HttpMethod.POST, "/api/auth/register", "/api/auth/login", "/api/auth/logout").permitAll()
-						.requestMatchers(HttpMethod.GET, "/api/products", "/api/products/**").permitAll()
+						.requestMatchers(HttpMethod.GET, "/api/products", "/api/products/**", "/api/offices", "/api/delivery-quote").permitAll()
 						.requestMatchers(HttpMethod.POST, "/api/orders").permitAll()
 						.requestMatchers("/api/admin/**").hasRole("ADMIN")
 						.requestMatchers("/api/**").authenticated()

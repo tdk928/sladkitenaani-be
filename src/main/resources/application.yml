@@ -34,6 +34,8 @@ app:
   cors:
     allowed-origins:
       - http://localhost:5173
+  offices:
+    sync-on-startup: ${OFFICE_SYNC:true}
 
 springdoc:
   swagger-ui:
