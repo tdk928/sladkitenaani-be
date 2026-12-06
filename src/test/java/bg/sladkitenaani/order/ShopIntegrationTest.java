@@ -41,10 +41,10 @@ class ShopIntegrationTest {
 		MvcResult registered = mockMvc.perform(post("/api/auth/register")
 						.contentType(MediaType.APPLICATION_JSON)
 						.content("""
-								{"firstName":"Мария","lastName":"Петрова","email":"maria@example.com","password":"secret12","city":"Пловдив","phone":"0898410034"}
+								{"firstName":"Мария","lastName":"Петрова","email":"maria@example.com","password":"secret12","city":"Пловдив","phone":"0898123456"}
 								"""))
 				.andExpect(status().isCreated())
-				.andExpect(jsonPath("$.profile.phone").value("+359898410034"))
+				.andExpect(jsonPath("$.profile.phone").value("+359898123456"))
 				.andReturn();
 		String token = token(registered.getResponse().getContentAsString());
 		String readyOn = LocalDate.now().plusDays(3).toString();
@@ -52,7 +52,7 @@ class ShopIntegrationTest {
 		mockMvc.perform(post("/api/orders")
 						.header("Authorization", "Bearer " + token)
 						.contentType(MediaType.APPLICATION_JSON)
-						.content(order("0898410034", "11111111-1111-4111-8111-111111111111", 4, readyOn)))
+						.content(order("0898123456", "11111111-1111-4111-8111-111111111111", 4, readyOn)))
 				.andExpect(status().isCreated())
 				.andExpect(jsonPath("$.placedAsGuest").value(false))
 				.andExpect(jsonPath("$.itemCount").value(4))
@@ -60,7 +60,7 @@ class ShopIntegrationTest {
 
 		mockMvc.perform(post("/api/orders")
 						.contentType(MediaType.APPLICATION_JSON)
-						.content(order("+359898410034", "22222222-2222-4222-8222-222222222222", 3, readyOn)))
+						.content(order("+359898123456", "22222222-2222-4222-8222-222222222222", 3, readyOn)))
 				.andExpect(status().isCreated())
 				.andExpect(jsonPath("$.placedAsGuest").value(true))
 				.andExpect(jsonPath("$.customerCookieCount").value(7));
@@ -101,7 +101,7 @@ class ShopIntegrationTest {
 		mockMvc.perform(post("/api/auth/register")
 						.contentType(MediaType.APPLICATION_JSON)
 						.content("""
-								{"firstName":"Друг","lastName":"Човек","email":"other@example.com","password":"secret12","city":"София","phone":"+359898410034"}
+								{"firstName":"Друг","lastName":"Човек","email":"other@example.com","password":"secret12","city":"София","phone":"+359898123456"}
 								"""))
 				.andExpect(status().isConflict());
 	}

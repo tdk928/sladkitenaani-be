@@ -19,7 +19,8 @@ public final class ProductDtos {
 			BigDecimal price,
 			String imageUrl,
 			String unitLabel,
-			Occasion occasion
+			Occasion occasion,
+			String ingredients
 	) {
 		public static ProductResponse from(Product product) {
 			return new ProductResponse(
@@ -29,7 +30,8 @@ public final class ProductDtos {
 					product.getPrice(),
 					product.getImageUrl(),
 					product.getUnitLabel(),
-					product.getOccasion());
+					product.getOccasion(),
+					product.getIngredients());
 		}
 	}
 
@@ -39,7 +41,8 @@ public final class ProductDtos {
 			@NotNull @DecimalMin("0.01") BigDecimal price,
 			@NotBlank @Size(max = 500) String imageUrl,
 			@NotBlank @Size(max = 80) String unitLabel,
-			@NotNull Occasion occasion
+			@NotNull Occasion occasion,
+			@NotBlank @Size(max = 500) String ingredients
 	) {
 	}
 }

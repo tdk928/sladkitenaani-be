@@ -25,6 +25,14 @@ public class ProductService {
 		return found.stream().map(ProductDtos.ProductResponse::from).toList();
 	}
 
+	@Transactional(readOnly = true)
+	public ProductDtos.ProductResponse get(UUID id) {
+		Product product = products.findById(id)
+				.filter(Product::isActive)
+				.orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Няма такъв продукт."));
+		return ProductDtos.ProductResponse.from(product);
+	}
+
 	@Transactional
 	public ProductDtos.ProductResponse create(ProductDtos.ProductRequest request) {
 		Product product = new Product();
@@ -48,5 +56,6 @@ public class ProductService {
 		product.setImageUrl(request.imageUrl().trim());
 		product.setUnitLabel(request.unitLabel().trim());
 		product.setOccasion(request.occasion());
+		product.setIngredients(request.ingredients().trim());
 	}
 }

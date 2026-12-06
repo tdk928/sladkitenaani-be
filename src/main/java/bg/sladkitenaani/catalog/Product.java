@@ -26,6 +26,9 @@ public class Product {
 	@Column(nullable = false, length = 500)
 	private String description;
 
+	@Column(nullable = false, length = 500)
+	private String ingredients;
+
 	@Column(nullable = false, precision = 10, scale = 2)
 	private BigDecimal price;
 
@@ -63,6 +66,14 @@ public class Product {
 
 	public void setDescription(String description) {
 		this.description = description;
+	}
+
+	public String getIngredients() {
+		return ingredients;
+	}
+
+	public void setIngredients(String ingredients) {
+		this.ingredients = ingredients;
 	}
 
 	public BigDecimal getPrice() {
