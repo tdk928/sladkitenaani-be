@@ -3,7 +3,8 @@ package bg.sladkitenaani.phone;
 import java.util.List;
 
 /**
- * Bulgarian numbers are stored as +359XXXXXXXXX.
+ * Mobile numbers are stored as +3598[789] and seven more digits.
+ * 087, 088 and 089 are the same kind of number: a subscriber can keep the digits after changing operator.
  * A leading 0 and the country code are the same subscriber, so lookup checks both spellings.
  */
 public final class PhoneNormalizer {
@@ -19,7 +20,7 @@ public final class PhoneNormalizer {
 		if (digits.startsWith("0")) {
 			digits = "359" + digits.substring(1);
 		}
-		if (!digits.matches("359\\d{8,9}")) {
+		if (!digits.matches("3598[789]\\d{7}")) {
 			throw new InvalidPhoneException();
 		}
 		return "+" + digits;

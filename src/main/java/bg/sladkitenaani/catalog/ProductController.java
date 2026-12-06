@@ -35,6 +35,12 @@ public class ProductController {
 		return productService.list(occasion);
 	}
 
+	@GetMapping("/products/{id}")
+	@Operation(summary = "Една активна сладка")
+	public ProductDtos.ProductResponse get(@PathVariable UUID id) {
+		return productService.get(id);
+	}
+
 	@PostMapping("/admin/products")
 	@ResponseStatus(HttpStatus.CREATED)
 	@SecurityRequirement(name = "bearer")
