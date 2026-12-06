@@ -79,6 +79,9 @@ public class CustomerOrder {
 	@Column(nullable = false, precision = 10, scale = 2)
 	private BigDecimal total;
 
+	@Column(name = "delivery_fee", nullable = false, precision = 10, scale = 2)
+	private BigDecimal deliveryFee;
+
 	@Column(name = "created_at", nullable = false)
 	private Instant createdAt;
 
@@ -219,6 +222,14 @@ public class CustomerOrder {
 
 	public void setTotal(BigDecimal total) {
 		this.total = total;
+	}
+
+	public BigDecimal getDeliveryFee() {
+		return deliveryFee;
+	}
+
+	public void setDeliveryFee(BigDecimal deliveryFee) {
+		this.deliveryFee = deliveryFee;
 	}
 
 	public Instant getCreatedAt() {

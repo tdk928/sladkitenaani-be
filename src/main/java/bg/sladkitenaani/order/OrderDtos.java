@@ -9,10 +9,14 @@ import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
+import bg.sladkitenaani.time.ShopDates;
+
 import java.math.BigDecimal;
-import java.time.Instant;
+import java.text.Collator;
 import java.time.LocalDate;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Locale;
 
 public final class OrderDtos {
 
@@ -31,7 +35,7 @@ public final class OrderDtos {
 			@NotBlank @Size(max = 40) String phone,
 			@Size(max = 255) String email,
 			@NotBlank @Size(max = 120) String city,
-			@NotBlank @Size(max = 1000) String address,
+			@Size(max = 1000) String address,
 			@NotNull DeliveryMethod deliveryMethod,
 			@Size(max = 160) String officeName,
 			@NotNull @Future(message = "Изберете бъдеща дата") LocalDate readyOn,
@@ -44,7 +48,20 @@ public final class OrderDtos {
 	public record StatusRequest(@NotNull OrderStatus status) {
 	}
 
-	public record ItemView(String productName, BigDecimal unitPrice, int quantity) {
+	public record ReadyOnRequest(@NotNull LocalDate readyOn) {
+	}
+
+	public record ItemChange(
+			@Size(max = 40) String itemId,
+			@Size(max = 40) String productId,
+			@Min(1) @Max(99) int quantity
+	) {
+	}
+
+	public record ItemsRequest(@NotEmpty List<@Valid ItemChange> items) {
+	}
+
+	public record ItemView(String id, String productId, String productName, BigDecimal unitPrice, int quantity) {
 	}
 
 	public record OrderView(
@@ -60,17 +77,27 @@ public final class OrderDtos {
 			String address,
 			DeliveryMethod deliveryMethod,
 			String officeName,
-			LocalDate readyOn,
+			String readyOn,
 			String note,
 			BigDecimal total,
+			BigDecimal deliveryFee,
 			int itemCount,
 			int customerCookieCount,
 			List<ItemView> items,
-			Instant createdAt
+			String createdAt
 	) {
 		public static OrderView from(CustomerOrder order, int customerCookieCount) {
+			Collator bulgarian = Collator.getInstance(Locale.forLanguageTag("bg"));
 			List<ItemView> items = order.getItems().stream()
-					.map(item -> new ItemView(item.getProductName(), item.getUnitPrice(), item.getQuantity()))
+					.sorted(Comparator
+							.comparing(OrderItem::getProductName, bulgarian)
+							.thenComparing(item -> item.getId() == null ? "" : item.getId().toString()))
+					.map(item -> new ItemView(
+							item.getId().toString(),
+							item.getProduct() == null ? null : item.getProduct().getId().toString(),
+							item.getProductName(),
+							item.getUnitPrice(),
+							item.getQuantity()))
 					.toList();
 			int count = order.getItems().stream().mapToInt(OrderItem::getQuantity).sum();
 			return new OrderView(
@@ -86,13 +113,14 @@ public final class OrderDtos {
 					order.getAddress(),
 					order.getDeliveryMethod(),
 					order.getOfficeName(),
-					order.getReadyOn(),
+					ShopDates.format(order.getReadyOn()),
 					order.getNote(),
 					order.getTotal(),
+					order.getDeliveryFee(),
 					count,
 					customerCookieCount,
 					items,
-					order.getCreatedAt());
+					ShopDates.format(order.getCreatedAt()));
 		}
 	}
 

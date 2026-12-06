@@ -20,7 +20,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-@SpringBootTest
+@SpringBootTest(properties = "app.offices.sync-on-startup=false")
 @AutoConfigureMockMvc
 @Testcontainers
 class ShopIntegrationTest {
@@ -56,7 +56,8 @@ class ShopIntegrationTest {
 				.andExpect(status().isCreated())
 				.andExpect(jsonPath("$.placedAsGuest").value(false))
 				.andExpect(jsonPath("$.itemCount").value(4))
-				.andExpect(jsonPath("$.total").value(34.0));
+				.andExpect(jsonPath("$.total").value(34.0))
+				.andExpect(jsonPath("$.deliveryFee").value(0));
 
 		mockMvc.perform(post("/api/orders")
 						.contentType(MediaType.APPLICATION_JSON)
@@ -112,7 +113,7 @@ class ShopIntegrationTest {
 				  "firstName":"Мария",
 				  "lastName":"Петрова",
 				  "phone":"%s",
-				  "city":"Пловдив",
+				  "city":"Ямбол",
 				  "address":"ул. Марица 1",
 				  "deliveryMethod":"ADDRESS",
 				  "readyOn":"%s",
