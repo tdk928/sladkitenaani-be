@@ -16,7 +16,6 @@ public class DeliveryFare {
 	static final BigDecimal ECONT_ADDRESS_WITHOUT_OFFICE = new BigDecimal("7.98");
 	static final BigDecimal SPEEDY_OFFICE = new BigDecimal("2.77");
 	static final BigDecimal SPEEDY_ADDRESS = new BigDecimal("5.33");
-	static final String NOTE = "За кутия до 2 кг. Ани я оставя в офис в Ямбол, цените са с ДДС.";
 
 	private final CourierOfficeRepository offices;
 
@@ -31,12 +30,14 @@ public class DeliveryFare {
 				ECONT_OFFICE,
 				econtAddress(key),
 				SPEEDY_OFFICE,
-				SPEEDY_ADDRESS,
-				NOTE);
+				SPEEDY_ADDRESS);
 	}
 
 	public BigDecimal fee(DeliveryMethod method, String city) {
 		String key = CityNames.key(city);
+		if (yambol(key) && method != DeliveryMethod.ADDRESS) {
+			throw new ApiException(HttpStatus.BAD_REQUEST, "За Ямбол доставката е безплатна до адрес.");
+		}
 		if (method == DeliveryMethod.ADDRESS) {
 			if (yambol(key)) {
 				return new BigDecimal("0.00");
@@ -70,8 +71,7 @@ public class DeliveryFare {
 			BigDecimal econtOffice,
 			BigDecimal econtAddress,
 			BigDecimal speedyOffice,
-			BigDecimal speedyAddress,
-			String note
+			BigDecimal speedyAddress
 	) {
 	}
 }

@@ -13,8 +13,8 @@ public final class AuthDtos {
 	public record RegisterRequest(
 			@NotBlank @Size(max = 80) String firstName,
 			@NotBlank @Size(max = 80) String lastName,
-			@NotBlank @Email @Size(max = 255) String email,
-			@NotBlank @Size(max = 72) String password,
+			@NotBlank(message = "Напиши имейл.") @Email(message = "Напиши валиден имейл.") @Size(max = 255) String email,
+			@NotBlank(message = "Напиши парола.") @Size(min = 6, max = 72, message = "Паролата трябва да е поне 6 символа.") String password,
 			@NotBlank @Size(max = 40) String phone,
 			@Size(max = 120) String city,
 			@Size(max = 1000) String address
@@ -22,8 +22,8 @@ public final class AuthDtos {
 	}
 
 	public record LoginRequest(
-			@NotBlank @Size(max = 255) String email,
-			@NotBlank String password
+			@NotBlank(message = "Напиши имейл.") @Email(message = "Напиши валиден имейл.") @Size(max = 255) String email,
+			@NotBlank(message = "Напиши парола.") @Size(min = 6, max = 72, message = "Паролата трябва да е поне 6 символа.") String password
 	) {
 	}
 

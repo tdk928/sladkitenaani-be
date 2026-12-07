@@ -1,5 +1,6 @@
 package bg.sladkitenaani.catalog;
 
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -7,9 +8,13 @@ import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.OrderBy;
 import jakarta.persistence.Table;
 
 import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
 @Entity
@@ -47,6 +52,15 @@ public class Product {
 
 	@Column(name = "sort_order", nullable = false)
 	private int sortOrder;
+
+	@OneToMany(mappedBy = "product", cascade = CascadeType.ALL, orphanRemoval = true)
+	@OrderBy("position ASC")
+	private List<ProductImage> images = new ArrayList<>();
+
+	public void addImage(ProductImage image) {
+		image.setProduct(this);
+		images.add(image);
+	}
 
 	public UUID getId() {
 		return id;
@@ -122,5 +136,9 @@ public class Product {
 
 	public void setSortOrder(int sortOrder) {
 		this.sortOrder = sortOrder;
+	}
+
+	public List<ProductImage> getImages() {
+		return images;
 	}
 }
