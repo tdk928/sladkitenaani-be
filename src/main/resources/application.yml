@@ -16,6 +16,10 @@ spring:
       hibernate.jdbc.time_zone: UTC
   flyway:
     enabled: true
+  servlet:
+    multipart:
+      max-file-size: 15MB
+      max-request-size: 80MB
 
 server:
   port: ${PORT:8080}
@@ -25,8 +29,8 @@ app:
     secret: ${JWT_SECRET:dev-only-change-me-sladkitenaani-jwt-secret-32b}
     ttl-hours: ${JWT_TTL_HOURS:12}
   admin:
-    email: ${ADMIN_EMAIL:a}
-    password: ${ADMIN_PASSWORD:a}
+    email: ${ADMIN_EMAIL:qwe@qwe.com}
+    password: ${ADMIN_PASSWORD:asd123}
   mail:
     enabled: ${MAIL_ENABLED:false}
     from: ${MAIL_FROM:noreply@sladkitenaani.local}
@@ -36,6 +40,8 @@ app:
       - http://localhost:5173
   offices:
     sync-on-startup: ${OFFICE_SYNC:true}
+  media:
+    directory: ${MEDIA_DIR:data/media}
 
 springdoc:
   swagger-ui:

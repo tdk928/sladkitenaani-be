@@ -4,6 +4,7 @@ import bg.sladkitenaani.auth.AuthUser;
 import bg.sladkitenaani.catalog.Product;
 import bg.sladkitenaani.catalog.ProductRepository;
 import bg.sladkitenaani.notify.OrderNotifier;
+import bg.sladkitenaani.office.CityNames;
 import bg.sladkitenaani.office.OfficeCatalog;
 import bg.sladkitenaani.phone.PhoneNormalizer;
 import bg.sladkitenaani.time.ShopDates;
@@ -52,14 +53,18 @@ public class OrderService {
 	@Transactional
 	public OrderDtos.OrderView checkout(OrderDtos.CheckoutRequest request, AuthUser current) {
 		DeliveryMethod delivery = request.deliveryMethod();
+		String city = request.city().trim().replaceAll("\\s+", " ");
+		if (!CityNames.cyrillic(city)) {
+			throw new ApiException(HttpStatus.BAD_REQUEST, "Напишете населеното място на кирилица.");
+		}
 		if (delivery.toOffice() && (request.officeName() == null || request.officeName().isBlank())) {
 			throw new ApiException(HttpStatus.BAD_REQUEST, "Изберете офис на куриера.");
 		}
-		offices.require(delivery, request.city(), request.officeName());
-		BigDecimal deliveryFee = fares.fee(delivery, request.city());
+		BigDecimal deliveryFee = fares.fee(delivery, city);
+		offices.require(delivery, city, request.officeName());
 		String phone = PhoneNormalizer.canonicalize(request.phone());
 		String address = request.address() == null ? "" : request.address().trim();
-		if (delivery.courierToAddress() && address.isBlank()) {
+		if (delivery.toDoor() && address.isBlank()) {
 			throw new ApiException(HttpStatus.BAD_REQUEST, "Напишете адрес за доставка.");
 		}
 		CustomerOrder order = new CustomerOrder();
@@ -68,7 +73,7 @@ public class OrderService {
 		order.setLastName(request.lastName().trim());
 		order.setPhone(phone);
 		order.setEmail(blankToNull(request.email()));
-		order.setCity(request.city().trim());
+		order.setCity(city);
 		order.setAddress(address);
 		order.setDeliveryMethod(delivery);
 		order.setOfficeName(delivery.toOffice() ? blankToNull(request.officeName()) : null);

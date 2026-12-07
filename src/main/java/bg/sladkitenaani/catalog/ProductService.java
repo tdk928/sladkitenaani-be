@@ -4,7 +4,10 @@ import bg.sladkitenaani.web.ApiException;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
@@ -12,9 +15,11 @@ import java.util.UUID;
 public class ProductService {
 
 	private final ProductRepository products;
+	private final PictureStore pictures;
 
-	public ProductService(ProductRepository products) {
+	public ProductService(ProductRepository products, PictureStore pictures) {
 		this.products = products;
+		this.pictures = pictures;
 	}
 
 	@Transactional(readOnly = true)
@@ -34,11 +39,110 @@ public class ProductService {
 	}
 
 	@Transactional
-	public ProductDtos.ProductResponse create(ProductDtos.ProductRequest request) {
+	public ProductDtos.ProductResponse create(
+			String name,
+			String description,
+			BigDecimal price,
+			String unitLabel,
+			Occasion occasion,
+			List<String> ingredients,
+			List<MultipartFile> photos) {
+		String cleanName = required(name, 120, "Напишете име.");
+		String cleanDescription = required(description, 500, "Напишете описание.");
+		if (price == null || price.compareTo(new BigDecimal("0.01")) < 0) {
+			throw new ApiException(HttpStatus.BAD_REQUEST, "Напишете цена.");
+		}
+		if (occasion == null) {
+			throw new ApiException(HttpStatus.BAD_REQUEST, "Изберете повод.");
+		}
+		String label = unitLabel == null ? "" : unitLabel.trim();
+		if (label.length() > 80) {
+			throw new ApiException(HttpStatus.BAD_REQUEST, "Второто описание е твърде дълго.");
+		}
+		List<String> words = new ArrayList<>();
+		if (ingredients != null) {
+			for (String ingredient : ingredients) {
+				if (ingredient != null && !ingredient.isBlank()) {
+					words.add(ingredient.trim());
+				}
+			}
+		}
+		if (words.isEmpty()) {
+			throw new ApiException(HttpStatus.BAD_REQUEST, "Добавете поне едно нещо в състава.");
+		}
+		String composition = String.join(", ", words);
+		if (composition.length() > 500) {
+			throw new ApiException(HttpStatus.BAD_REQUEST, "Съставът е твърде дълъг.");
+		}
+		List<MultipartFile> files = photos == null ? List.of() : photos.stream().filter(file -> file != null && !file.isEmpty()).toList();
+		if (files.size() > 8) {
+			throw new ApiException(HttpStatus.BAD_REQUEST, "Най-много 8 снимки.");
+		}
+		List<String> urls = new ArrayList<>();
+		for (MultipartFile file : files) {
+			urls.add(pictures.store(file));
+		}
+		if (urls.isEmpty()) {
+			urls.add(PictureStore.DEFAULT_URL);
+		}
 		Product product = new Product();
-		apply(product, request);
+		product.setName(cleanName);
+		product.setDescription(cleanDescription);
+		product.setPrice(price);
+		product.setUnitLabel(label);
+		product.setOccasion(occasion);
+		product.setIngredients(composition);
+		product.setImageUrl(urls.getFirst());
 		product.setActive(true);
 		product.setSortOrder(products.findAll().size() + 1);
+		for (int index = 0; index < urls.size(); index++) {
+			ProductImage image = new ProductImage();
+			image.setUrl(urls.get(index));
+			image.setPosition(index);
+			product.addImage(image);
+		}
+		return ProductDtos.ProductResponse.from(products.save(product));
+	}
+
+	@Transactional
+	public ProductDtos.ProductResponse replacePhotos(UUID id, List<String> keep, List<MultipartFile> photos) {
+		Product product = products.findById(id)
+				.filter(Product::isActive)
+				.orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Няма такъв продукт."));
+		List<String> owned = product.getImages().stream().map(ProductImage::getUrl).toList();
+		List<String> urls = new ArrayList<>();
+		if (keep != null) {
+			for (String url : keep) {
+				if (url == null || url.isBlank() || PictureStore.DEFAULT_URL.equals(url)) {
+					continue;
+				}
+				if (!owned.contains(url)) {
+					throw new ApiException(HttpStatus.BAD_REQUEST, "Снимката не е на този продукт.");
+				}
+				if (!urls.contains(url)) {
+					urls.add(url);
+				}
+			}
+		}
+		List<MultipartFile> files = photos == null ? List.of() : photos.stream().filter(file -> file != null && !file.isEmpty()).toList();
+		if (urls.size() + files.size() > 8) {
+			throw new ApiException(HttpStatus.BAD_REQUEST, "Най-много 8 снимки.");
+		}
+		for (MultipartFile file : files) {
+			urls.add(pictures.store(file));
+		}
+		if (urls.isEmpty()) {
+			urls.add(PictureStore.DEFAULT_URL);
+		}
+		product.getImages().clear();
+		products.saveAndFlush(product);
+		for (int index = 0; index < urls.size(); index++) {
+			ProductImage image = new ProductImage();
+			image.setUrl(urls.get(index));
+			image.setPosition(index);
+			product.addImage(image);
+		}
+		product.setImageUrl(urls.getFirst());
 		return ProductDtos.ProductResponse.from(products.save(product));
 	}
 
@@ -49,13 +153,14 @@ public class ProductService {
 		product.setActive(false);
 	}
 
-	private static void apply(Product product, ProductDtos.ProductRequest request) {
-		product.setName(request.name().trim());
-		product.setDescription(request.description().trim());
-		product.setPrice(request.price());
-		product.setImageUrl(request.imageUrl().trim());
-		product.setUnitLabel(request.unitLabel().trim());
-		product.setOccasion(request.occasion());
-		product.setIngredients(request.ingredients().trim());
+	private static String required(String value, int max, String message) {
+		if (value == null || value.isBlank()) {
+			throw new ApiException(HttpStatus.BAD_REQUEST, message);
+		}
+		String trimmed = value.trim();
+		if (trimmed.length() > max) {
+			throw new ApiException(HttpStatus.BAD_REQUEST, message);
+		}
+		return trimmed;
 	}
 }

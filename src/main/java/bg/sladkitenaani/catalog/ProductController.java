@@ -3,18 +3,20 @@ package bg.sladkitenaani.catalog;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.UUID;
 
@@ -41,12 +43,29 @@ public class ProductController {
 		return productService.get(id);
 	}
 
-	@PostMapping("/admin/products")
+	@PostMapping(value = "/admin/products", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
 	@ResponseStatus(HttpStatus.CREATED)
 	@SecurityRequirement(name = "bearer")
 	@Operation(summary = "Нов продукт")
-	public ProductDtos.ProductResponse create(@Valid @RequestBody ProductDtos.ProductRequest request) {
-		return productService.create(request);
+	public ProductDtos.ProductResponse create(
+			@RequestParam String name,
+			@RequestParam String description,
+			@RequestParam BigDecimal price,
+			@RequestParam(required = false) String unitLabel,
+			@RequestParam Occasion occasion,
+			@RequestParam List<String> ingredients,
+			@RequestParam(required = false) List<MultipartFile> photos) {
+		return productService.create(name, description, price, unitLabel, occasion, ingredients, photos);
+	}
+
+	@PatchMapping(value = "/admin/products/{id}/photos", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+	@SecurityRequirement(name = "bearer")
+	@Operation(summary = "Сменя снимките на продукт")
+	public ProductDtos.ProductResponse photos(
+			@PathVariable UUID id,
+			@RequestParam(required = false) List<String> keep,
+			@RequestParam(required = false) List<MultipartFile> photos) {
+		return productService.replacePhotos(id, keep, photos);
 	}
 
 	@DeleteMapping("/admin/products/{id}")

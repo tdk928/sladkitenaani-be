@@ -5,7 +5,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 import java.util.List;
 
 @ConfigurationProperties(prefix = "app")
-public record AppProperties(Jwt jwt, Admin admin, Mail mail, Cors cors, Offices offices) {
+public record AppProperties(Jwt jwt, Admin admin, Mail mail, Cors cors, Offices offices, Media media) {
 
 	public record Jwt(String secret, long ttlHours) {
 	}
@@ -20,5 +20,8 @@ public record AppProperties(Jwt jwt, Admin admin, Mail mail, Cors cors, Offices 
 	}
 
 	public record Offices(boolean syncOnStartup) {
+	}
+
+	public record Media(String directory) {
 	}
 }

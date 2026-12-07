@@ -9,6 +9,11 @@ public final class CityNames {
 	private CityNames() {
 	}
 
+	public static boolean cyrillic(String raw) {
+		String place = raw == null ? "" : raw.trim().replaceAll("\\s+", " ");
+		return place.matches("\\p{IsCyrillic}+(?: \\p{IsCyrillic}+)*");
+	}
+
 	public static String key(String raw) {
 		if (raw == null) {
 			return "";
