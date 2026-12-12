@@ -1,0 +1,47 @@
+name: Deploy
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+
+      - name: Build the jar
+        run: mvn -B -DskipTests package
+
+      - name: Stage deploy files
+        run: |
+          mkdir -p stage
+          jar=$(ls target/sladkitenaani-be-*.jar | grep -v '\.original$')
+          cp "$jar" stage/app.jar
+          cp deploy/Dockerfile deploy/docker-compose.yml deploy/nginx.conf deploy/remote-up.sh stage/
+
+      - name: Copy to the server and start
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          ssh-keyscan -H "$SSH_HOST" >> ~/.ssh/known_hosts
+          dest="$SSH_USER@$SSH_HOST"
+          ssh -i ~/.ssh/deploy_key -o IdentitiesOnly=yes "$dest" "mkdir -p ~/sladkitenaani/html"
+          scp -i ~/.ssh/deploy_key -o IdentitiesOnly=yes \
+            stage/app.jar stage/Dockerfile stage/docker-compose.yml stage/nginx.conf stage/remote-up.sh \
+            "$dest:~/sladkitenaani/"
+          ssh -i ~/.ssh/deploy_key -o IdentitiesOnly=yes "$dest" "sh ~/sladkitenaani/remote-up.sh"

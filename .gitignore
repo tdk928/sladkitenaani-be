@@ -1,5 +1,6 @@
 target/
 data/
+deploy/.env
 .idea/
 *.iml
 .classpath
