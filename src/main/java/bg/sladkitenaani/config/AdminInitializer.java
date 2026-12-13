@@ -12,7 +12,7 @@ import org.springframework.stereotype.Component;
 @Component
 public class AdminInitializer {
 
-	static final String ADMIN_PHONE = "+359888000001";
+	static final String ADMIN_PHONE = "+359898410034";
 
 	private final UserRepository users;
 	private final PasswordEncoder passwordEncoder;
@@ -29,10 +29,10 @@ public class AdminInitializer {
 		String email = properties.admin().email().trim().toLowerCase();
 		UserAccount admin = users.findFirstByRole(Role.ADMIN).orElseGet(UserAccount::new);
 		if (admin.getId() == null) {
-			admin.setFirstName("Ани");
-			admin.setLastName("Админ");
+			admin.setFirstName("Теодор");
+			admin.setLastName("Калев");
 			admin.setPhone(PhoneNormalizer.canonicalize(ADMIN_PHONE));
-			admin.setCity("Пловдив");
+			admin.setCity("Ямбол");
 			admin.setRole(Role.ADMIN);
 		}
 		admin.setEmail(email);

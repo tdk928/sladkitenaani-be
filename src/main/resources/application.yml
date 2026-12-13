@@ -29,7 +29,7 @@ app:
     secret: ${JWT_SECRET:dev-only-change-me-sladkitenaani-jwt-secret-32b}
     ttl-hours: ${JWT_TTL_HOURS:12}
   admin:
-    email: ${ADMIN_EMAIL:qwe@qwe.com}
+    email: ${ADMIN_EMAIL:tdkkk@abv.bg}
     password: ${ADMIN_PASSWORD:asd123}
   mail:
     enabled: ${MAIL_ENABLED:false}

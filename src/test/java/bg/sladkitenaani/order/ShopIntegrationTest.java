@@ -20,7 +20,11 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-@SpringBootTest(properties = "app.offices.sync-on-startup=false")
+@SpringBootTest(properties = {
+		"app.offices.sync-on-startup=false",
+		"app.admin.email=qwe@qwe.com",
+		"app.admin.password=asd123"
+})
 @AutoConfigureMockMvc
 @Testcontainers
 class ShopIntegrationTest {

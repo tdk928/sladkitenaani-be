@@ -23,6 +23,8 @@
 - GitHub Actions ползва `actions/checkout@v7` и `actions/setup-java@v6`.
 - CORS позволява и `https://sladkitenaani.com`, и `https://www.sladkitenaani.com`. Браузърът праща `Origin` при вход и без тези адреси сървърът връща „Invalid CORS request“.
 - `deploy/delete-products.sql` се пуска ръчно и трие всички продукти. Поръчките остават.
+- PostgreSQL слуша само на `127.0.0.1:5432` на сървъра, за да се отваря през SSH от pgAdmin. Портът не е публичен.
+- Новият админ върху празна база е Теодор Калев от Ямбол. Вече създаден админ пази името, телефона и града. При старт се сменят само имейлът и паролата. Имейлът по подразбиране в `application.yml` е този за входа в магазина.
 
 ## feature/github-deploy
 
