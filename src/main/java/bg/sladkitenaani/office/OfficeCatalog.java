@@ -47,14 +47,19 @@ public class OfficeCatalog {
 
 	@Transactional(readOnly = true)
 	public void require(DeliveryMethod courier, String city, String officeName) {
+		requireOffice(courier, city, officeName);
+	}
+
+	@Transactional(readOnly = true)
+	public CourierOffice requireOffice(DeliveryMethod courier, String city, String officeName) {
 		if (!courier.toOffice()) {
-			return;
+			return null;
 		}
 		String name = officeName == null ? "" : officeName.trim();
-		boolean found = list(courier, city).stream().anyMatch(office -> office.getName().equals(name));
-		if (!found) {
-			throw new ApiException(HttpStatus.BAD_REQUEST, "Изберете офис от списъка за това населено място.");
-		}
+		return list(courier, city).stream()
+				.filter(office -> office.getName().equals(name))
+				.findFirst()
+				.orElseThrow(() -> new ApiException(HttpStatus.BAD_REQUEST, "Изберете офис от списъка за това населено място."));
 	}
 
 	@Transactional

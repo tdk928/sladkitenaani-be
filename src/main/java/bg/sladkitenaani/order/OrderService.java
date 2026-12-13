@@ -61,10 +61,16 @@ public class OrderService {
 			throw new ApiException(HttpStatus.BAD_REQUEST, "Изберете офис на куриера.");
 		}
 		BigDecimal deliveryFee = fares.fee(delivery, city);
-		offices.require(delivery, city, request.officeName());
 		String phone = PhoneNormalizer.canonicalize(request.phone());
 		String address = request.address() == null ? "" : request.address().trim();
-		if (delivery.toDoor() && address.isBlank()) {
+		if (delivery.toOffice()) {
+			var office = offices.requireOffice(delivery, city, request.officeName());
+			String officeAddress = office.getAddress() == null ? "" : office.getAddress().trim();
+			address = officeAddress.isBlank()
+					? office.getName()
+					: office.getName() + ", " + officeAddress;
+		}
+		else if (address.isBlank()) {
 			throw new ApiException(HttpStatus.BAD_REQUEST, "Напишете адрес за доставка.");
 		}
 		CustomerOrder order = new CustomerOrder();
