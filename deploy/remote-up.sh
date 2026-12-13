@@ -15,4 +15,9 @@ for key in POSTGRES_DB POSTGRES_USER POSTGRES_PASSWORD JWT_SECRET ADMIN_EMAIL AD
   fi
 done
 
+if [ ! -f certs/origin.pem ] || [ ! -f certs/origin.key ]; then
+  echo "Липсва сертификатът в certs/. Сложи origin.pem и origin.key преди пускане."
+  exit 1
+fi
+
 sudo docker compose up -d --build --remove-orphans

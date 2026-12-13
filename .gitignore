@@ -1,6 +1,7 @@
 target/
 data/
 deploy/.env
+deploy/certs/
 .idea/
 *.iml
 .classpath

@@ -2,6 +2,28 @@
 
 Всеки клон, слят в `development`, се описва тук в същия merge. Работата стои в отделен клон, докато изрично не е казано да се пушне в `development`.
 
+## feature/origin-certificate
+
+Този клон шифрова и участъка от Cloudflare до сървъра.
+
+Какво е реализирано:
+
+- nginx слуша на 443 със сертификата от Cloudflare. Файловете са `certs/origin.pem` и `certs/origin.key` на сървъра, не са в git и не се презаписват при качване.
+- Пускането спира, ако някой от двата файла липсва.
+- В Cloudflare режимът след това е Full (strict).
+
+## feature/shop-contact
+
+Този клон дава телефона за контакти от настройките и обновява качването.
+
+Какво е реализирано:
+
+- `app.shop.phone` в `application.yml` е `+359899971266`. Може да се смени с `SHOP_PHONE`, без да се пипа кодът.
+- `GET /api/shop` е публичен и връща този телефон.
+- GitHub Actions ползва `actions/checkout@v7` и `actions/setup-java@v6`.
+- CORS позволява и `https://sladkitenaani.com`, и `https://www.sladkitenaani.com`. Браузърът праща `Origin` при вход и без тези адреси сървърът връща „Invalid CORS request“.
+- `deploy/delete-products.sql` се пуска ръчно и трие всички продукти. Поръчките остават.
+
 ## feature/github-deploy
 
 Този клон качва бекенда на сървъра при push в `main`.

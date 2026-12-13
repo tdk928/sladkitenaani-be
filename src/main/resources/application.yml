@@ -38,10 +38,14 @@ app:
   cors:
     allowed-origins:
       - http://localhost:5173
+      - https://sladkitenaani.com
+      - https://www.sladkitenaani.com
   offices:
     sync-on-startup: ${OFFICE_SYNC:true}
   media:
     directory: ${MEDIA_DIR:data/media}
+  shop:
+    phone: ${SHOP_PHONE:+359899971266}
 
 springdoc:
   swagger-ui:
