@@ -3,6 +3,7 @@ package bg.sladkitenaani.notify;
 import bg.sladkitenaani.config.AppProperties;
 import bg.sladkitenaani.order.CustomerOrder;
 import bg.sladkitenaani.order.OrderStatus;
+import bg.sladkitenaani.time.ShopDates;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.ObjectProvider;
@@ -39,7 +40,7 @@ public class OrderNotifier {
 				order.getPhone(),
 				order.getCity(),
 				order.getAddress(),
-				order.getReadyOn(),
+				ShopDates.format(order.getReadyOn()),
 				order.getTotal());
 		log.info("Order placed {}\n{}", order.getOrderNumber(), body);
 		send(properties.mail().adminTo(), "Нова поръчка " + order.getOrderNumber(), body);
@@ -53,7 +54,7 @@ public class OrderNotifier {
 		send(order.getEmail(), "Поръчка " + order.getOrderNumber() + " е потвърдена", """
 				Здравейте, %s,
 				поръчка %s е потвърдена и ще бъде приготвена за %s.
-				""".formatted(order.getFirstName(), order.getOrderNumber(), order.getReadyOn()));
+				""".formatted(order.getFirstName(), order.getOrderNumber(), ShopDates.format(order.getReadyOn())));
 	}
 
 	private void send(String to, String subject, String body) {
@@ -70,6 +71,11 @@ public class OrderNotifier {
 		message.setTo(to);
 		message.setSubject(subject);
 		message.setText(body);
-		sender.send(message);
+		try {
+			sender.send(message);
+		}
+		catch (RuntimeException ex) {
+			log.warn("Писмото не тръгна: {}", subject, ex);
+		}
 	}
 }

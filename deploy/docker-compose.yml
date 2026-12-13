@@ -28,7 +28,13 @@ services:
       ADMIN_EMAIL: ${ADMIN_EMAIL}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD}
       MEDIA_DIR: /data/media
-      MAIL_ENABLED: "false"
+      MAIL_ENABLED: ${MAIL_ENABLED:-true}
+      MAIL_FROM: ${MAIL_FROM:-kimnotyze123@abv.bg}
+      MAIL_ADMIN_TO: ${MAIL_ADMIN_TO:-kimnotyze123@abv.bg}
+      MAIL_HOST: ${MAIL_HOST:-smtp.abv.bg}
+      MAIL_PORT: ${MAIL_PORT:-465}
+      MAIL_USERNAME: ${MAIL_USERNAME:-kimnotyze123@abv.bg}
+      MAIL_PASSWORD: ${MAIL_PASSWORD:-}
       OFFICE_SYNC: "true"
       JAVA_TOOL_OPTIONS: -Xmx768m
       SPRINGDOC_API_DOCS_ENABLED: "false"
