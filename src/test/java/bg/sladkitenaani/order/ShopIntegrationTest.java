@@ -45,7 +45,7 @@ class ShopIntegrationTest {
 		MvcResult registered = mockMvc.perform(post("/api/auth/register")
 						.contentType(MediaType.APPLICATION_JSON)
 						.content("""
-								{"firstName":"Мария","lastName":"Петрова","email":"maria@example.com","password":"secret12","city":"Пловдив","phone":"0898123456"}
+								{"firstName":"Мария","lastName":"Петрова","email":"maria@example.com","password":"secret12","phone":"0898123456"}
 								"""))
 				.andExpect(status().isCreated())
 				.andExpect(jsonPath("$.profile.phone").value("+359898123456"))
@@ -106,7 +106,7 @@ class ShopIntegrationTest {
 		mockMvc.perform(post("/api/auth/register")
 						.contentType(MediaType.APPLICATION_JSON)
 						.content("""
-								{"firstName":"Друг","lastName":"Човек","email":"other@example.com","password":"secret12","city":"София","phone":"+359898123456"}
+								{"firstName":"Друг","lastName":"Човек","email":"other@example.com","password":"secret12","phone":"+359898123456"}
 								"""))
 				.andExpect(status().isConflict());
 	}

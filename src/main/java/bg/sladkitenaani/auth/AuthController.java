@@ -53,7 +53,7 @@ public class AuthController {
 
 	@PatchMapping("/users/me")
 	@SecurityRequirement(name = "bearer")
-	@Operation(summary = "Промяна на имена, телефон, град и адрес")
+	@Operation(summary = "Промяна на имена и телефон")
 	public AuthDtos.ProfileResponse update(
 			@AuthenticationPrincipal AuthUser current,
 			@Valid @RequestBody AuthDtos.ProfileUpdateRequest request) {

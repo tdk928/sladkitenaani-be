@@ -42,8 +42,6 @@ public class AuthService {
 		user.setEmail(email);
 		user.setPasswordHash(passwordEncoder.encode(request.password()));
 		user.setPhone(phone);
-		user.setCity(blankToNull(request.city()));
-		user.setAddress(blankToNull(request.address()));
 		user.setRole(Role.CUSTOMER);
 		users.save(user);
 		orders.attachUnassigned(user, phone);
@@ -75,8 +73,6 @@ public class AuthService {
 		user.setFirstName(request.firstName().trim());
 		user.setLastName(request.lastName().trim());
 		user.setPhone(phone);
-		user.setCity(request.city().trim());
-		user.setAddress(blankToNull(request.address()));
 		return AuthDtos.ProfileResponse.from(user);
 	}
 
@@ -89,10 +85,4 @@ public class AuthService {
 		return new AuthDtos.AuthResponse(jwtService.issue(user), AuthDtos.ProfileResponse.from(user));
 	}
 
-	private static String blankToNull(String value) {
-		if (value == null || value.isBlank()) {
-			return null;
-		}
-		return value.trim();
-	}
 }

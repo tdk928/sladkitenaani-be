@@ -98,10 +98,6 @@ public class OrderService {
 				user.setFirstName(order.getFirstName());
 				user.setLastName(order.getLastName());
 				user.setPhone(phone);
-				user.setCity(order.getCity());
-				if (!order.getAddress().isBlank()) {
-					user.setAddress(order.getAddress());
-				}
 			}
 		}
 		else {

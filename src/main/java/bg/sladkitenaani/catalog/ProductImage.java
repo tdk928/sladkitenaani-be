@@ -30,6 +30,9 @@ public class ProductImage {
 	@Column(nullable = false)
 	private int position;
 
+	@Column(name = "focus_y", nullable = false)
+	private short focusY = 50;
+
 	public UUID getId() {
 		return id;
 	}
@@ -56,5 +59,13 @@ public class ProductImage {
 
 	public void setPosition(int position) {
 		this.position = position;
+	}
+
+	public int getFocusY() {
+		return focusY;
+	}
+
+	public void setFocusY(int focusY) {
+		this.focusY = (short) focusY;
 	}
 }

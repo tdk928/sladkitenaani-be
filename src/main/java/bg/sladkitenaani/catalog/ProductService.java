@@ -8,7 +8,9 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 @Service
@@ -68,6 +70,7 @@ public class ProductService {
 			ProductImage image = new ProductImage();
 			image.setUrl(urls.get(index));
 			image.setPosition(index);
+			image.setFocusY(50);
 			product.addImage(image);
 		}
 		return ProductDtos.ProductResponse.from(products.save(product));
@@ -90,10 +93,14 @@ public class ProductService {
 	}
 
 	@Transactional
-	public ProductDtos.ProductResponse replacePhotos(UUID id, List<String> keep, List<MultipartFile> photos) {
+	public ProductDtos.ProductResponse replacePhotos(UUID id, List<String> keep, List<MultipartFile> photos, Integer focus) {
 		Product product = products.findById(id)
 				.filter(Product::isActive)
 				.orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Няма такъв продукт."));
+		Map<String, Integer> previousFocus = new HashMap<>();
+		for (ProductImage image : product.getImages()) {
+			previousFocus.putIfAbsent(image.getUrl(), image.getFocusY());
+		}
 		List<String> owned = product.getImages().stream().map(ProductImage::getUrl).toList();
 		List<String> urls = new ArrayList<>();
 		if (keep != null) {
@@ -121,10 +128,14 @@ public class ProductService {
 		}
 		product.getImages().clear();
 		products.saveAndFlush(product);
+		int coverFocus = focus == null
+				? previousFocus.getOrDefault(urls.getFirst(), 50)
+				: Math.max(0, Math.min(100, focus));
 		for (int index = 0; index < urls.size(); index++) {
 			ProductImage image = new ProductImage();
 			image.setUrl(urls.get(index));
 			image.setPosition(index);
+			image.setFocusY(index == 0 ? coverFocus : previousFocus.getOrDefault(urls.get(index), 50));
 			product.addImage(image);
 		}
 		product.setImageUrl(urls.getFirst());

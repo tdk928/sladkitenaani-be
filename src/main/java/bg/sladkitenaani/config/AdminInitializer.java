@@ -32,7 +32,6 @@ public class AdminInitializer {
 			admin.setFirstName("Теодор");
 			admin.setLastName("Калев");
 			admin.setPhone(PhoneNormalizer.canonicalize(ADMIN_PHONE));
-			admin.setCity("Ямбол");
 			admin.setRole(Role.ADMIN);
 		}
 		admin.setEmail(email);

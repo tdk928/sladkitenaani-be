@@ -79,8 +79,9 @@ public class ProductController {
 	public ProductDtos.ProductResponse photos(
 			@PathVariable UUID id,
 			@RequestParam(required = false) List<String> keep,
-			@RequestParam(required = false) List<MultipartFile> photos) {
-		return productService.replacePhotos(id, keep, photos);
+			@RequestParam(required = false) List<MultipartFile> photos,
+			@RequestParam(required = false) Integer focus) {
+		return productService.replacePhotos(id, keep, photos, focus);
 	}
 
 	@DeleteMapping("/admin/products/{id}")
