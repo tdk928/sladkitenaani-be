@@ -8,6 +8,16 @@ public final class ProductDtos {
 	private ProductDtos() {
 	}
 
+	public record ProductUpdate(
+			String name,
+			String description,
+			BigDecimal price,
+			String unitLabel,
+			Occasion occasion,
+			List<String> ingredients
+	) {
+	}
+
 	public record ProductResponse(
 			String id,
 			String name,
