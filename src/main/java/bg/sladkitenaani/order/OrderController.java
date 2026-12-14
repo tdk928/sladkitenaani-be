@@ -60,13 +60,6 @@ public class OrderController {
 		return orderService.updateStatus(id, request.status());
 	}
 
-	@PatchMapping("/admin/orders/{id}/ready-on")
-	@SecurityRequirement(name = "bearer")
-	@Operation(summary = "Смяна на датата, за която сладките ще са готови")
-	public OrderDtos.OrderView updateReadyOn(@PathVariable UUID id, @Valid @RequestBody OrderDtos.ReadyOnRequest request) {
-		return orderService.updateReadyOn(id, request.readyOn());
-	}
-
 	@PatchMapping("/admin/orders/{id}/items")
 	@SecurityRequirement(name = "bearer")
 	@Operation(summary = "Смяна на продуктите и бройките в поръчката")

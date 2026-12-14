@@ -36,13 +36,13 @@ public class DeliveryFare {
 	public BigDecimal fee(DeliveryMethod method, String city) {
 		String key = CityNames.key(city);
 		if (yambol(key) && method != DeliveryMethod.ADDRESS) {
-			throw new ApiException(HttpStatus.BAD_REQUEST, "За Ямбол доставката е безплатна до адрес.");
+			throw new ApiException(HttpStatus.BAD_REQUEST, "За Ямбол е лично вземане от адрес.");
 		}
 		if (method == DeliveryMethod.ADDRESS) {
 			if (yambol(key)) {
 				return new BigDecimal("0.00");
 			}
-			throw new ApiException(HttpStatus.BAD_REQUEST, "До адрес безплатно е само в Ямбол. За друго място избери Еконт или Спиди.");
+			throw new ApiException(HttpStatus.BAD_REQUEST, "Лично вземане е само в Ямбол. За друго място избери Еконт или Спиди.");
 		}
 		return switch (method) {
 			case ECONT_OFFICE -> ECONT_OFFICE;

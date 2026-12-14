@@ -5,7 +5,6 @@ import bg.sladkitenaani.order.CustomerOrder;
 import bg.sladkitenaani.order.DeliveryCopy;
 import bg.sladkitenaani.order.OrderItem;
 import bg.sladkitenaani.order.OrderStatus;
-import bg.sladkitenaani.time.ShopDates;
 import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
 import org.slf4j.Logger;
@@ -43,7 +42,6 @@ public class OrderNotifier {
 				Град: %s
 				Адрес: %s
 				Доставка с: %s
-				За дата: %s
 				Общо: %s €
 				""".formatted(
 				order.getOrderNumber(),
@@ -51,9 +49,8 @@ public class OrderNotifier {
 				order.getLastName(),
 				order.getPhone(),
 				order.getCity(),
-				order.getAddress(),
+				order.getAddress().isBlank() ? "—" : order.getAddress(),
 				DeliveryCopy.carrier(order.getDeliveryMethod()),
-				ShopDates.format(order.getReadyOn()),
 				money(order.getTotal()));
 		log.info("Order placed {}\n{}", order.getOrderNumber(), body);
 		sendText(properties.mail().adminTo(), "Нова поръчка " + order.getOrderNumber(), body);
@@ -149,10 +146,6 @@ public class OrderNotifier {
 				        <td style="padding:8px 0;text-align:right;font-weight:600;">%s</td>
 				      </tr>
 				      %s
-				      <tr>
-				        <td style="padding:8px 0;color:#6d5a45;">Кога ще се достави</td>
-				        <td style="padding:8px 0;text-align:right;font-weight:600;">%s</td>
-				      </tr>
 				    </table>
 				    <p style="margin:22px 0 0;font-size:13px;line-height:1.45;color:#6d5a45;">
 				      Ако имаш въпрос, пиши ни през сайта или ни се обади от страницата Контакти.
@@ -168,8 +161,7 @@ public class OrderNotifier {
 				money(order.getDeliveryFee()),
 				money(order.getTotal()),
 				esc(DeliveryCopy.destination(order)),
-				howRow,
-				esc(ShopDates.format(order.getReadyOn())));
+				howRow);
 	}
 
 	private void sendText(String to, String subject, String body) {

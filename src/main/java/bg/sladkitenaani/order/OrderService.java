@@ -7,7 +7,6 @@ import bg.sladkitenaani.notify.OrderNotifier;
 import bg.sladkitenaani.office.CityNames;
 import bg.sladkitenaani.office.OfficeCatalog;
 import bg.sladkitenaani.phone.PhoneNormalizer;
-import bg.sladkitenaani.time.ShopDates;
 import bg.sladkitenaani.user.UserAccount;
 import bg.sladkitenaani.user.UserRepository;
 import bg.sladkitenaani.web.ApiException;
@@ -16,7 +15,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
-import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -63,7 +61,10 @@ public class OrderService {
 		BigDecimal deliveryFee = fares.fee(delivery, city);
 		String phone = PhoneNormalizer.canonicalize(request.phone());
 		String address = request.address() == null ? "" : request.address().trim();
-		if (delivery.toOffice()) {
+		if (delivery == DeliveryMethod.ADDRESS) {
+			address = "";
+		}
+		else if (delivery.toOffice()) {
 			var office = offices.requireOffice(delivery, city, request.officeName());
 			String officeAddress = office.getAddress() == null ? "" : office.getAddress().trim();
 			address = officeAddress.isBlank()
@@ -83,7 +84,6 @@ public class OrderService {
 		order.setAddress(address);
 		order.setDeliveryMethod(delivery);
 		order.setOfficeName(delivery.toOffice() ? blankToNull(request.officeName()) : null);
-		order.setReadyOn(request.readyOn());
 		order.setNote(blankToNull(request.note()));
 		order.setStatus(OrderStatus.PENDING);
 
@@ -164,17 +164,6 @@ public class OrderService {
 				.orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Няма такава поръчка."));
 		order.setStatus(status);
 		notifier.orderStatusChanged(order);
-		return OrderDtos.OrderView.from(order, customerCookies(order));
-	}
-
-	@Transactional
-	public OrderDtos.OrderView updateReadyOn(UUID id, LocalDate readyOn) {
-		if (readyOn.isBefore(LocalDate.now(ShopDates.SOFIA))) {
-			throw new ApiException(HttpStatus.BAD_REQUEST, "Датата не може да е в миналото.");
-		}
-		CustomerOrder order = orders.findById(id)
-				.orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Няма такава поръчка."));
-		order.setReadyOn(readyOn);
 		return OrderDtos.OrderView.from(order, customerCookies(order));
 	}
 

@@ -1,7 +1,6 @@
 package bg.sladkitenaani.order;
 
 import jakarta.validation.Valid;
-import jakarta.validation.constraints.Future;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
@@ -13,7 +12,6 @@ import bg.sladkitenaani.time.ShopDates;
 
 import java.math.BigDecimal;
 import java.text.Collator;
-import java.time.LocalDate;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
@@ -38,7 +36,6 @@ public final class OrderDtos {
 			@Size(max = 1000) String address,
 			@NotNull DeliveryMethod deliveryMethod,
 			@Size(max = 160) String officeName,
-			@NotNull @Future(message = "Изберете бъдеща дата") LocalDate readyOn,
 			@Size(max = 500) String note,
 			boolean saveToProfile,
 			@NotEmpty List<@Valid CheckoutItem> items
@@ -46,9 +43,6 @@ public final class OrderDtos {
 	}
 
 	public record StatusRequest(@NotNull OrderStatus status) {
-	}
-
-	public record ReadyOnRequest(@NotNull LocalDate readyOn) {
 	}
 
 	public record ItemChange(
@@ -77,7 +71,6 @@ public final class OrderDtos {
 			String address,
 			DeliveryMethod deliveryMethod,
 			String officeName,
-			String readyOn,
 			String note,
 			BigDecimal total,
 			BigDecimal deliveryFee,
@@ -113,7 +106,6 @@ public final class OrderDtos {
 					order.getAddress(),
 					order.getDeliveryMethod(),
 					order.getOfficeName(),
-					ShopDates.format(order.getReadyOn()),
 					order.getNote(),
 					order.getTotal(),
 					order.getDeliveryFee(),

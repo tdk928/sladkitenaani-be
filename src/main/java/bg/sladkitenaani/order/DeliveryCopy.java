@@ -7,7 +7,7 @@ public final class DeliveryCopy {
 
 	public static String carrier(DeliveryMethod method) {
 		return switch (method) {
-			case ADDRESS -> "лично предаване";
+			case ADDRESS -> "лично вземане от адрес в Ямбол";
 			case ECONT_ADDRESS, ECONT_OFFICE -> "Еконт";
 			case SPEEDY_ADDRESS, SPEEDY_OFFICE -> "Спиди";
 		};
@@ -15,7 +15,7 @@ public final class DeliveryCopy {
 
 	public static String destination(CustomerOrder order) {
 		if (order.getDeliveryMethod() == DeliveryMethod.ADDRESS) {
-			return "лично предаване";
+			return "лично вземане от адрес в Ямбол";
 		}
 		return order.getAddress() == null ? "" : order.getAddress();
 	}

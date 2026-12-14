@@ -18,7 +18,6 @@ import jakarta.persistence.Table;
 
 import java.math.BigDecimal;
 import java.time.Instant;
-import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -65,9 +64,6 @@ public class CustomerOrder {
 
 	@Column(name = "office_name", length = 160)
 	private String officeName;
-
-	@Column(name = "ready_on", nullable = false)
-	private LocalDate readyOn;
 
 	@Column(length = 500)
 	private String note;
@@ -190,14 +186,6 @@ public class CustomerOrder {
 
 	public void setOfficeName(String officeName) {
 		this.officeName = officeName;
-	}
-
-	public LocalDate getReadyOn() {
-		return readyOn;
-	}
-
-	public void setReadyOn(LocalDate readyOn) {
-		this.readyOn = readyOn;
 	}
 
 	public String getNote() {

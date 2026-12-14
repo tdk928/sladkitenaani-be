@@ -12,8 +12,6 @@ import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 
-import java.time.LocalDate;
-
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -51,12 +49,10 @@ class ShopIntegrationTest {
 				.andExpect(jsonPath("$.profile.phone").value("+359898123456"))
 				.andReturn();
 		String token = token(registered.getResponse().getContentAsString());
-		String readyOn = LocalDate.now().plusDays(3).toString();
-
 		mockMvc.perform(post("/api/orders")
 						.header("Authorization", "Bearer " + token)
 						.contentType(MediaType.APPLICATION_JSON)
-						.content(order("0898123456", "11111111-1111-4111-8111-111111111111", 4, readyOn)))
+						.content(order("0898123456", "11111111-1111-4111-8111-111111111111", 4)))
 				.andExpect(status().isCreated())
 				.andExpect(jsonPath("$.placedAsGuest").value(false))
 				.andExpect(jsonPath("$.itemCount").value(4))
@@ -65,7 +61,7 @@ class ShopIntegrationTest {
 
 		mockMvc.perform(post("/api/orders")
 						.contentType(MediaType.APPLICATION_JSON)
-						.content(order("+359898123456", "22222222-2222-4222-8222-222222222222", 3, readyOn)))
+						.content(order("+359898123456", "22222222-2222-4222-8222-222222222222", 3)))
 				.andExpect(status().isCreated())
 				.andExpect(jsonPath("$.placedAsGuest").value(true))
 				.andExpect(jsonPath("$.customerCookieCount").value(7));
@@ -111,20 +107,19 @@ class ShopIntegrationTest {
 				.andExpect(status().isConflict());
 	}
 
-	private static String order(String phone, String productId, int quantity, String readyOn) {
+	private static String order(String phone, String productId, int quantity) {
 		return """
 				{
 				  "firstName":"Мария",
 				  "lastName":"Петрова",
 				  "phone":"%s",
 				  "city":"Ямбол",
-				  "address":"ул. Марица 1",
+				  "address":"",
 				  "deliveryMethod":"ADDRESS",
-				  "readyOn":"%s",
 				  "saveToProfile":false,
 				  "items":[{"productId":"%s","quantity":%d}]
 				}
-				""".formatted(phone, readyOn, productId, quantity);
+				""".formatted(phone, productId, quantity);
 	}
 
 	private static String token(String json) {
