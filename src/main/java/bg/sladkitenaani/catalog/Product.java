@@ -13,6 +13,7 @@ import jakarta.persistence.OrderBy;
 import jakarta.persistence.Table;
 
 import java.math.BigDecimal;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -49,6 +50,9 @@ public class Product {
 
 	@Column(nullable = false)
 	private boolean active;
+
+	@Column(name = "deleted_on")
+	private Instant deletedOn;
 
 	@Column(name = "sort_order", nullable = false)
 	private int sortOrder;
@@ -128,6 +132,18 @@ public class Product {
 
 	public void setActive(boolean active) {
 		this.active = active;
+	}
+
+	public Instant getDeletedOn() {
+		return deletedOn;
+	}
+
+	public void setDeletedOn(Instant deletedOn) {
+		this.deletedOn = deletedOn;
+	}
+
+	public boolean isListed() {
+		return deletedOn == null;
 	}
 
 	public int getSortOrder() {

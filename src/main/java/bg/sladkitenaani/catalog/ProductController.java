@@ -87,8 +87,8 @@ public class ProductController {
 	@DeleteMapping("/admin/products/{id}")
 	@ResponseStatus(HttpStatus.NO_CONTENT)
 	@SecurityRequirement(name = "bearer")
-	@Operation(summary = "Скрива продукта от витрината")
-	public void deactivate(@PathVariable UUID id) {
-		productService.deactivate(id);
+	@Operation(summary = "Изтрива продукта от витрината")
+	public void softDelete(@PathVariable UUID id) {
+		productService.softDelete(id);
 	}
 }

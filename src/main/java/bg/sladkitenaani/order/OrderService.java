@@ -115,7 +115,7 @@ public class OrderService {
 		for (OrderDtos.CheckoutItem line : request.items()) {
 			UUID productId = parseId(line.productId());
 			Product product = products.findById(productId)
-					.filter(Product::isActive)
+					.filter(Product::isListed)
 					.orElseThrow(() -> new ApiException(HttpStatus.BAD_REQUEST, "Някой от продуктите вече не е наличен."));
 			OrderItem item = new OrderItem();
 			item.setProduct(product);
@@ -211,7 +211,7 @@ public class OrderService {
 				throw new ApiException(HttpStatus.BAD_REQUEST, "Изберете продукт.");
 			}
 			Product product = products.findById(parseId(change.productId()))
-					.filter(Product::isActive)
+					.filter(Product::isListed)
 					.orElseThrow(() -> new ApiException(HttpStatus.BAD_REQUEST, "Някой от продуктите вече не е наличен."));
 			if (!seenProducts.add(product.getId())) {
 				throw new ApiException(HttpStatus.BAD_REQUEST, "Този продукт вече е в поръчката.");

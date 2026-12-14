@@ -7,7 +7,7 @@ import java.util.UUID;
 
 public interface ProductRepository extends JpaRepository<Product, UUID> {
 
-	List<Product> findByActiveTrueOrderBySortOrderAscNameAsc();
+	List<Product> findByDeletedOnIsNullOrderBySortOrderAscNameAsc();
 
-	List<Product> findByActiveTrueAndOccasionOrderBySortOrderAscNameAsc(Occasion occasion);
+	List<Product> findByDeletedOnIsNullAndOccasionOrderBySortOrderAscNameAsc(Occasion occasion);
 }

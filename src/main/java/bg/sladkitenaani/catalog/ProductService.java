@@ -7,6 +7,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.math.BigDecimal;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -27,15 +28,15 @@ public class ProductService {
 	@Transactional(readOnly = true)
 	public List<ProductDtos.ProductResponse> list(Occasion occasion) {
 		List<Product> found = occasion == null
-				? products.findByActiveTrueOrderBySortOrderAscNameAsc()
-				: products.findByActiveTrueAndOccasionOrderBySortOrderAscNameAsc(occasion);
+				? products.findByDeletedOnIsNullOrderBySortOrderAscNameAsc()
+				: products.findByDeletedOnIsNullAndOccasionOrderBySortOrderAscNameAsc(occasion);
 		return found.stream().map(ProductDtos.ProductResponse::from).toList();
 	}
 
 	@Transactional(readOnly = true)
 	public ProductDtos.ProductResponse get(UUID id) {
 		Product product = products.findById(id)
-				.filter(Product::isActive)
+				.filter(Product::isListed)
 				.orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Няма такъв продукт."));
 		return ProductDtos.ProductResponse.from(product);
 	}
@@ -86,7 +87,7 @@ public class ProductService {
 			Occasion occasion,
 			List<String> ingredients) {
 		Product product = products.findById(id)
-				.filter(Product::isActive)
+				.filter(Product::isListed)
 				.orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Няма такъв продукт."));
 		apply(product, details(name, description, price, unitLabel, occasion, ingredients));
 		return ProductDtos.ProductResponse.from(products.save(product));
@@ -95,7 +96,7 @@ public class ProductService {
 	@Transactional
 	public ProductDtos.ProductResponse replacePhotos(UUID id, List<String> keep, List<MultipartFile> photos, Integer focus) {
 		Product product = products.findById(id)
-				.filter(Product::isActive)
+				.filter(Product::isListed)
 				.orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Няма такъв продукт."));
 		Map<String, Integer> previousFocus = new HashMap<>();
 		for (ProductImage image : product.getImages()) {
@@ -143,9 +144,11 @@ public class ProductService {
 	}
 
 	@Transactional
-	public void deactivate(UUID id) {
+	public void softDelete(UUID id) {
 		Product product = products.findById(id)
+				.filter(Product::isListed)
 				.orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Няма такъв продукт."));
+		product.setDeletedOn(Instant.now());
 		product.setActive(false);
 	}
 
