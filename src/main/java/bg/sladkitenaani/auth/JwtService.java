@@ -33,7 +33,7 @@ public class JwtService {
 	}
 
 	public String issue(UserAccount user) {
-		Instant expires = Instant.now().plusSeconds(properties.jwt().ttlHours() * 3600);
+		Instant expires = Instant.now().plusSeconds(properties.jwt().ttlMinutes() * 60);
 		JWTClaimsSet claims = new JWTClaimsSet.Builder()
 				.subject(user.getId().toString())
 				.claim("email", user.getEmail())

@@ -7,7 +7,7 @@ import java.util.List;
 @ConfigurationProperties(prefix = "app")
 public record AppProperties(Jwt jwt, Admin admin, Mail mail, Cors cors, Offices offices, Media media, Shop shop) {
 
-	public record Jwt(String secret, long ttlHours) {
+	public record Jwt(String secret, long ttlMinutes) {
 	}
 
 	public record Admin(String email, String password) {

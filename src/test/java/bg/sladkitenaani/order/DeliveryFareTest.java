@@ -24,7 +24,7 @@ class DeliveryFareTest {
 
 		when(offices.countByCourierAndCityKey(DeliveryMethod.ECONT_OFFICE, "ямбол")).thenReturn(2L);
 		assertEquals(new BigDecimal("0.00"), fares.fee(DeliveryMethod.ADDRESS, "Ямбол"));
-		assertEquals("За Ямбол доставката е безплатна до адрес.",
+		assertEquals("За Ямбол е лично вземане от адрес.",
 				assertThrows(ApiException.class, () -> fares.fee(DeliveryMethod.ECONT_ADDRESS, "Ямбол")).getMessage());
 		assertThrows(ApiException.class, () -> fares.fee(DeliveryMethod.SPEEDY_ADDRESS, "Ямбол"));
 		assertThrows(ApiException.class, () -> fares.fee(DeliveryMethod.ECONT_OFFICE, "Ямбол"));
