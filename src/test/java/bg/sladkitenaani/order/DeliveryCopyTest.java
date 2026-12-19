@@ -11,8 +11,8 @@ class DeliveryCopyTest {
 		CustomerOrder order = new CustomerOrder();
 		order.setDeliveryMethod(DeliveryMethod.ADDRESS);
 		order.setAddress("ул. Марица 1");
-		assertEquals("лично предаване", DeliveryCopy.carrier(DeliveryMethod.ADDRESS));
-		assertEquals("лично предаване", DeliveryCopy.destination(order));
+		assertEquals("лично вземане от адрес в Ямбол", DeliveryCopy.carrier(DeliveryMethod.ADDRESS));
+		assertEquals("лично вземане от адрес в Ямбол", DeliveryCopy.destination(order));
 		assertEquals("", DeliveryCopy.how(DeliveryMethod.ADDRESS));
 	}
 
